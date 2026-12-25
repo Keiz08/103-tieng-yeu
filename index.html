@@ -2,163 +2,1767 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trang web đầu tiên trên GitHub Pages</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Trái Tim 103 Ngôn Ngữ — Love Heart</title>
+
+  <!-- Nạp Tailwind CSS cho giao diện điều khiển hiện đại, responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Nạp Google Fonts đầy đủ các hệ chữ để hiển thị chính xác 103/103 ngôn ngữ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Arabic:wght@600;700&family=Noto+Sans+Armenian:wght@600;700&family=Noto+Sans+Bengali:wght@600;700&family=Noto+Sans+Devanagari:wght@600;700&family=Noto+Sans+Ethiopic:wght@600;700&family=Noto+Sans+Georgian:wght@600;700&family=Noto+Sans+Gujarati:wght@600;700&family=Noto+Sans+Gurmukhi:wght@600;700&family=Noto+Sans+Hebrew:wght@600;700&family=Noto+Sans+Kannada:wght@600;700&family=Noto+Sans+Khmer:wght@600;700&family=Noto+Sans+Lao:wght@600;700&family=Noto+Sans+Malayalam:wght@600;700&family=Noto+Sans+Myanmar:wght@600;700&family=Noto+Sans+Oriya:wght@600;700&family=Noto+Sans+SC:wght@600;700&family=Noto+Sans+Sinhala:wght@600;700&family=Noto+Sans+TC:wght@600;700&family=Noto+Sans+Tamil:wght@600;700&family=Noto+Sans+Telugu:wght@600;700&family=Noto+Sans+Thai:wght@600;700&family=Noto+Serif:wght@700&family=Noto+Serif+JP:wght@700&family=Noto+Serif+KR:wght@700&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+
   <style>
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
       padding: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #000000;
+      color: #f5f5f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #f4f6f9;
-      color: #1f2937;
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    /* Hào quang đỏ sẫm ấm cực nhẹ sau tâm trái tim, tắt dần ra rìa */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(160, 26, 22, 0.22) 0%, rgba(92, 12, 14, 0.10) 32%, rgba(0, 0, 0, 0) 64%);
+      z-index: 0;
     }
 
-    header {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
-      color: #ffffff;
-      padding: 3.5rem 1.5rem;
-      text-align: center;
+    /* Canvas toàn màn hình cho hạt lấp lánh & trái tim nhỏ bay tự do không bị cắt */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
     }
 
-    header h1 {
-      font-size: 2rem;
-      margin-bottom: 0.75rem;
+    /* Vùng hiển thị Canvas Trái tim 800x800 sắc nét, căn giữa có lề thoáng */
+    #heart-wrap {
+      position: relative;
+      z-index: 2;
+      width: min(88vw, 76vh, 760px);
+      height: min(88vw, 76vh, 760px);
+      transition: width 0.35s ease, height 0.35s ease;
     }
 
-    header p {
-      font-size: 1.05rem;
-      max-width: 600px;
-      margin: 0 auto;
-      opacity: 0.92;
+    body.zen-mode #heart-wrap {
+      width: min(92vw, 90vh, 840px);
+      height: min(92vw, 90vh, 840px);
     }
 
-    main {
-      flex: 1;
+    canvas#heartCanvas {
       width: 100%;
-      max-width: 820px;
-      margin: -2rem auto 2.5rem;
-      padding: 0 1.25rem;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: manipulation;
     }
 
-    .card {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 1.75rem;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-      margin-bottom: 1.25rem;
+    /* Kính tối bán trong suốt */
+    .glass-pill {
+      background: rgba(14, 14, 16, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 140, 110, 0.22);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.72);
     }
 
-    .card h2 {
-      font-size: 1.25rem;
-      color: #111827;
-      margin-bottom: 0.75rem;
+    /* Ẩn giao diện khi nhấn H */
+    .ui-chrome {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    body.zen-mode .ui-chrome {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
     }
 
-    .card p {
-      color: #4b5563;
-      margin-bottom: 0.75rem;
+    /* Nút toggle đang bật */
+    .btn-toggle-on {
+      background: rgba(255, 92, 56, 0.22);
+      color: #ffd0b0;
+      border-color: rgba(255, 120, 82, 0.48);
+      box-shadow: 0 0 14px rgba(255, 92, 56, 0.18);
     }
 
-    .card p:last-child {
-      margin-bottom: 0;
-    }
-
-    ul {
-      padding-left: 1.25rem;
-      color: #374151;
-    }
-
-    li {
-      margin-bottom: 0.4rem;
-    }
-
-    .btn {
-      display: inline-block;
-      margin-top: 0.75rem;
-      padding: 0.65rem 1.25rem;
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 500;
+    /* Thanh trượt âm lượng */
+    input[type="range"].warm-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      outline: none;
       cursor: pointer;
-      transition: background-color 0.2s ease;
+    }
+    input[type="range"].warm-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #ff6838;
+      box-shadow: 0 0 8px rgba(255, 104, 56, 0.75);
+      cursor: pointer;
+    }
+    input[type="range"].warm-slider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: none;
+      border-radius: 999px;
+      background: #ff6838;
+      box-shadow: 0 0 8px rgba(255, 104, 56, 0.75);
+      cursor: pointer;
     }
 
-    .btn:hover {
-      background-color: #1d4ed8;
+    /* Thanh cuộn mảnh */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 120, 82, 0.35);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 120, 82, 0.6);
     }
 
-    #status-msg {
-      margin-top: 0.75rem;
-      font-size: 0.95rem;
-      color: #059669;
-      font-weight: 500;
-      min-height: 1.4rem;
+    /* Ngăn trượt bên phải cho 103 ngôn ngữ */
+    #langDrawer {
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #langDrawer.open {
+      transform: translateX(0);
     }
 
-    footer {
-      text-align: center;
-      padding: 1.25rem;
-      font-size: 0.875rem;
-      color: #6b7280;
+    /* Lớp phủ kéo-thả file nhạc */
+    #dropOverlay {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
-
-    code {
-      background-color: #eef2ff;
-      color: #1e40af;
-      padding: 0.15rem 0.4rem;
-      border-radius: 4px;
-      font-size: 0.9em;
+    #dropOverlay.active {
+      opacity: 1;
     }
   </style>
 </head>
-<body>
-  <header>
-    <h1>Xin chào!</h1>
-    <p>Trang web này đang chạy thành công từ file <code>index.html</code> trên GitHub.</p>
-  </header>
+<body class="relative flex flex-col items-center justify-center select-none">
 
-  <main>
-    <section class="card">
-      <h2>Giới thiệu</h2>
-      <p>Đây là file mẫu gọn nhẹ để bạn tải thẳng lên repository GitHub và kiểm tra hiển thị. Bạn có thể mở file bằng trình soạn thảo bất kỳ (như VS Code hoặc Notepad) để thay đổi tiêu đề, nội dung và màu sắc theo ý mình.</p>
-      <button class="btn" id="testBtn" type="button">Bấm để kiểm tra</button>
-      <div id="status-msg" aria-live="polite"></div>
-    </section>
+  <!-- Lớp hiệu ứng toàn màn hình: Hạt lấp lánh, ngôi sao 4 cánh & trái tim nhỏ bay -->
+  <canvas id="fxCanvas"></canvas>
 
-    <section class="card">
-      <h2>Bước tiếp theo</h2>
-      <ul>
-        <li>Sửa nội dung bên trong thẻ <code>&lt;header&gt;</code> và <code>&lt;main&gt;</code> thành thông tin dự án của bạn.</li>
-        <li>Giữ nguyên tên file là <code>index.html</code> (viết thường) ở thư mục gốc của repository.</li>
-        <li>Nếu muốn xuất bản thành trang web công khai, vào <strong>Settings → Pages</strong> trên GitHub, chọn nhánh <strong>main</strong> rồi nhấn <strong>Save</strong>.</li>
-      </ul>
-    </section>
+  <!-- Vùng phủ khi kéo-thả file âm thanh -->
+  <div id="dropOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm border-2 border-dashed border-[#ff6838]/70 m-4 rounded-2xl">
+    <div class="text-center px-6 py-4">
+      <div class="text-3xl mb-2">🎵</div>
+      <p class="text-lg font-semibold text-[#ffd0b0]">Thả file nhạc vào đây</p>
+      <p class="text-xs text-neutral-400 mt-1">Hỗ trợ .mp3, .wav, .m4a, .ogg</p>
+    </div>
+  </div>
+
+  <!-- Badge nhỏ góc trên trái: Số ngôn ngữ đã vẽ (tự ẩn khi nhấn H) -->
+  <div class="ui-chrome fixed top-3 left-3 sm:top-4 sm:left-4 z-30 glass-pill px-3 py-1.5 rounded-full flex items-center gap-2 text-[11px] sm:text-xs text-neutral-200">
+    <span class="inline-block w-2 h-2 rounded-full bg-[#ff4d2e] animate-pulse"></span>
+    <span id="statLangs" class="font-medium text-[#ffb07c]">0/103 ngôn ngữ</span>
+    <span class="text-neutral-600 hidden sm:inline">•</span>
+    <span id="statPhrases" class="hidden sm:inline text-neutral-300">0 cụm</span>
+  </div>
+
+  <!-- Vùng Canvas chính chứa Trái tim 103 ngôn ngữ -->
+  <main class="relative flex items-center justify-center w-full h-full">
+    <div id="heart-wrap" class="flex items-center justify-center">
+      <canvas id="heartCanvas" width="800" height="800"></canvas>
+      <div id="loadingBadge" class="absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-500">
+        <div class="glass-pill px-4 py-2 rounded-full text-xs text-neutral-200">
+          Đang chuẩn bị 103 ngôn ngữ...
+        </div>
+      </div>
+    </div>
   </main>
 
-  <footer>
-    &copy; 2026 &middot; Tạo sẵn để triển khai trên GitHub Pages
-  </footer>
+  <!-- Tooltip khi rê chuột/chạm vào cụm chữ trên trái tim -->
+  <div id="tooltip" class="fixed z-40 pointer-events-none hidden glass-pill px-3 py-1.5 rounded-xl text-xs whitespace-nowrap">
+    <span id="ttLang" class="text-[#ffb07c] font-medium"></span>
+    <span class="text-neutral-500 mx-1.5">·</span>
+    <span id="ttPhrase" class="text-white font-semibold"></span>
+  </div>
+
+  <!-- Thông báo ngắn tự ẩn (không dùng alert) -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 glass-pill px-4 py-2 rounded-full text-xs text-[#ffd0b0] whitespace-nowrap">
+    Thông báo
+  </div>
+
+  <!-- Popover "Chọn nhạc" nằm phía trên thanh điều khiển -->
+  <div id="musicPopover" class="ui-chrome fixed bottom-20 left-1/2 -translate-x-1/2 z-40 hidden w-[92vw] max-w-md glass-pill rounded-2xl p-3.5 text-xs">
+    <div class="flex items-center justify-between mb-2.5">
+      <div>
+        <div class="font-semibold text-[#ffd0b0]">Chọn nhạc nền</div>
+        <div id="nowPlayingLabel" class="text-[11px] text-neutral-400 mt-0.5 truncate max-w-[260px]">Đang chọn: Piano Lo-fi đêm khuya (mặc định)</div>
+      </div>
+      <button id="closeMusicPopover" class="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 text-neutral-300 flex items-center justify-center">✕</button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 mb-3">
+      <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#d9221e] to-[#ff6838] text-white font-medium hover:brightness-110 transition flex items-center gap-1.5">
+        <span>📁</span>
+        <span>Chọn file .mp3/.wav/.m4a</span>
+        <input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.ogg,audio/*" class="hidden">
+      </label>
+      <button id="btnUsePiano" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-200 border border-white/10 transition">
+        Piano Lo-fi mặc định
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2 mb-3 px-1">
+      <span class="text-neutral-400 text-[11px]">Âm lượng</span>
+      <input id="volSlider" type="range" min="0" max="1" step="0.02" value="0.7" class="warm-slider flex-1">
+      <span id="volVal" class="text-[11px] text-[#ffb07c] w-8 text-right">70%</span>
+    </div>
+
+    <div class="border-t border-white/10 pt-2.5">
+      <div class="text-[11px] font-medium text-[#ffb07c] mb-1.5">7 bài hát tiếng Việt gợi ý (chọn file có sẵn trên máy hoặc kéo-thả vào màn hình):</div>
+      <div id="suggestList" class="max-h-44 overflow-y-auto custom-scroll flex flex-col gap-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Thanh pill điều khiển kính mờ gọn gàng ở cạnh dưới -->
+  <nav class="ui-chrome fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[96vw]">
+    <div class="glass-pill rounded-full px-2 py-1.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto custom-scroll">
+      <button id="btnReplay" title="Phát lại (Phím Space)" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-[#d9221e] to-[#ff6838] text-white text-[11px] sm:text-xs font-medium hover:brightness-110 active:scale-95 transition whitespace-nowrap flex items-center gap-1">
+        <span>↺</span><span>Phát lại</span>
+      </button>
+      <button id="btnSparkle" title="Bật/tắt hiệu ứng lấp lánh" class="px-2.5 py-1.5 rounded-full border border-white/10 text-[11px] sm:text-xs transition whitespace-nowrap btn-toggle-on flex items-center gap-1">
+        <span>✨</span><span>Lấp lánh</span>
+      </button>
+      <button id="btnHearts" title="Bật/tắt trái tim nhỏ bay xung quanh" class="px-2.5 py-1.5 rounded-full border border-white/10 text-[11px] sm:text-xs transition whitespace-nowrap btn-toggle-on flex items-center gap-1">
+        <span>💕</span><span>Tim bay</span>
+      </button>
+      <button id="btnMusic" title="Phát/tạm dừng nhạc nền" class="px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-200 text-[11px] sm:text-xs transition whitespace-nowrap flex items-center gap-1">
+        <span id="musicIcon">▶</span><span>Nhạc</span>
+      </button>
+      <button id="btnPickMusic" title="Chọn nhạc hoặc xem gợi ý nhạc Việt" class="px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-200 text-[11px] sm:text-xs transition whitespace-nowrap">
+        Chọn nhạc
+      </button>
+      <button id="btnLangDrawer" title="Mở danh sách 103 ngôn ngữ" class="px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#ff6838]/25 text-[#ffb07c] text-[11px] sm:text-xs transition whitespace-nowrap">
+        103 ngôn ngữ
+      </button>
+      <button id="btnFullscreen" title="Toàn màn hình (Phím F)" class="px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-200 text-[11px] sm:text-xs transition whitespace-nowrap">
+        Toàn màn hình
+      </button>
+      <button id="btnHideUI" title="Ẩn thanh điều khiển (Phím H)" class="px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 text-[11px] sm:text-xs transition whitespace-nowrap">
+        Ẩn
+      </button>
+    </div>
+  </nav>
+
+  <!-- Ngăn trượt bên phải: Danh sách & tìm kiếm 103 ngôn ngữ -->
+  <aside id="langDrawer" class="fixed top-0 right-0 h-full w-full max-w-sm z-50 glass-pill border-l border-[#ff8c6e]/25 flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10">
+      <div>
+        <h2 class="text-sm font-semibold text-[#ffd0b0]">103 ngôn ngữ</h2>
+        <p class="text-[11px] text-neutral-400 mt-0.5">Nhấn vào bất kỳ câu nào để làm nổi trên trái tim</p>
+      </div>
+      <button id="closeLangDrawer" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-neutral-200 flex items-center justify-center text-sm">✕</button>
+    </div>
+    <div class="p-3 border-b border-white/10">
+      <input id="langSearch" type="text" placeholder="Tìm tên ngôn ngữ hoặc câu nói..." class="w-full px-3 py-2 rounded-xl bg-black/55 border border-white/10 focus:border-[#ff6838]/60 outline-none text-xs text-white placeholder-neutral-500">
+    </div>
+    <div id="langList" class="flex-1 overflow-y-auto custom-scroll p-3 flex flex-col gap-1.5"></div>
+  </aside>
+
+  <!-- Thẻ Audio ẩn để phát file nhạc từ máy -->
+  <audio id="bgAudio" preload="auto"></audio>
 
   <script>
-    const btn = document.getElementById("testBtn");
-    const msg = document.getElementById("status-msg");
-    let count = 0;
+    (() => {
+      "use strict";
 
-    btn.addEventListener("click", () => {
-      count += 1;
-      msg.textContent = `JavaScript hoạt động bình thường! (Đã bấm ${count} lần)`;
-    });
+      /* =====================================================================
+       * 1. HẰNG SỐ & DỮ LIỆU 103 NGÔN NGỮ (KHỚP love_103.py)
+       * ===================================================================== */
+      const LOGIC_SIZE = 800;
+      const SC = 21.8;
+      const OY = 55.0;
+      const ROW_H = 15;
+      const MIN_GAP = 6;
+      const HEART_CY = 10.0;
+      const START_DELAY = 0.45;
+      const TOTAL_BUILD = 13.0;
+      const FADE_DUR = 0.42;
+
+      const PALETTE = [
+        ["#c81a1a", 12], ["#d9221e", 14], ["#e62820", 14], ["#f23024", 12],
+        ["#ff2f26", 12], ["#ff3b2d", 10], ["#ff4d2e", 9],  ["#ff5933", 8],
+        ["#ff6838", 7],  ["#ff7744", 6],  ["#ff945e", 5],  ["#ffb07c", 4],
+        ["#ffd0b0", 2.5], ["#ffe5d4", 1.5],
+      ];
+
+      const SPARKLE_COLORS = ["#fff6ea", "#ffd0b0", "#ffb07c", "#ff85a2", "#ff6838", "#ffe5b4"];
+      const MINI_HEART_COLORS = ["#ff2e4c", "#ff4d6d", "#ff6838", "#ff85a2", "#ff945e", "#ffb07c", "#ffd0b0", "#ffe5d4"];
+
+      const LANGUAGES = [
+        ["Tiếng Anh", "I love you"],
+        ["Tiếng Trung (Quan Thoại)", "我爱你"],
+        ["Tiếng Hindi", "मैं तुमसे प्यार करता हूँ"],
+        ["Tiếng Tây Ban Nha", "Te amo"],
+        ["Tiếng Ả Rập", "أحبك"],
+        ["Tiếng Pháp", "Je t'aime"],
+        ["Tiếng Bengal", "আমি তোমাকে ভালোবাসি"],
+        ["Tiếng Bồ Đào Nha", "Eu te amo"],
+        ["Tiếng Nga", "Я тебя люблю"],
+        ["Tiếng Indonesia", "Aku cinta kamu"],
+        ["Tiếng Urdu", "میں تم سے پیار کرتا ہوں"],
+        ["Tiếng Đức", "Ich liebe dich"],
+        ["Tiếng Nhật", "愛してる"],
+        ["Tiếng Swahili", "Nakupenda"],
+        ["Tiếng Marathi", "मी तुझ्यावर प्रेम करतो"],
+        ["Tiếng Telugu", "నేను నిన్ను ప్రేమిస్తున్నాను"],
+        ["Tiếng Thổ Nhĩ Kỳ", "Seni seviyorum"],
+        ["Tiếng Quảng Đông (Yue)", "我愛你"],
+        ["Tiếng Tamil", "நான் உன்னைக் காதலிக்கிறேன்"],
+        ["Tiếng Punjab", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+        ["Tiếng Ngô (Wu)", "我爱侬"],
+        ["Tiếng Việt", "Anh yêu em"],
+        ["Tiếng Hausa", "Ina son ki"],
+        ["Tiếng Java", "Aku tresna kowe"],
+        ["Tiếng Hàn", "사랑해"],
+        ["Tiếng Ba Tư (Farsi)", "دوستت دارم"],
+        ["Tiếng Gujarat", "હું તને પ્રેમ કરું છું"],
+        ["Tiếng Thái", "ฉันรักเธอ"],
+        ["Tiếng Ý", "Ti amo"],
+        ["Tiếng Amharic", "እወድሻለሁ"],
+        ["Tiếng Kannada", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+        ["Tiếng Bhojpuri", "हम तोहरा से प्यार करीला"],
+        ["Tiếng Mân Nam (Hokkien)", "我愛汝"],
+        ["Tiếng Pashto", "زه له تا سره مینه لرم"],
+        ["Tiếng Ba Lan", "Kocham cię"],
+        ["Tiếng Yoruba", "Mo nifẹ rẹ"],
+        ["Tiếng Odia", "ମୁଁ ତୁମକୁ ଭଲ ପାଏ"],
+        ["Tiếng Malayalam", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],
+        ["Tiếng Sunda", "Abdi bogoh ka anjeun"],
+        ["Tiếng Miến Điện", "မင်းကိုချစ်တယ်"],
+        ["Tiếng Ukraina", "Я тебе кохаю"],
+        ["Tiếng Tagalog / Filipino", "Mahal kita"],
+        ["Tiếng Oromo", "Sin jaalladha"],
+        ["Tiếng Igbo", "A hụrụ m gị n'anya"],
+        ["Tiếng Maithili", "हम अहाँ सँ प्रेम करैत छी"],
+        ["Tiếng Uzbek", "Men seni sevaman"],
+        ["Tiếng Sindhi", "مان توسان پيار ڪريان ٿو"],
+        ["Tiếng Nepal", "म तिमीलाई माया गर्छु"],
+        ["Tiếng Romania", "Te iubesc"],
+        ["Tiếng Hà Lan", "Ik hou van jou"],
+        ["Tiếng Somali", "Waan ku jeclahay"],
+        ["Tiếng Cebuano", "Gihigugma tika"],
+        ["Tiếng Kurd (Kurmanji)", "Ez ji te hez dikim"],
+        ["Tiếng Azerbaijan", "Mən səni sevirəm"],
+        ["Tiếng Mã Lai", "Saya cinta padamu"],
+        ["Tiếng Malagasy", "Tiako ianao"],
+        ["Tiếng Khmer", "ខ្ញុំស្រឡាញ់អ្នក"],
+        ["Tiếng Sinhala", "මම ඔයාට ආදරෙයි"],
+        ["Tiếng Assam", "মই তোমাক ভাল পাওঁ"],
+        ["Tiếng Fula (Fulani)", "Miɗo yiɗi ma"],
+        ["Tiếng Zulu", "Ngiyakuthanda"],
+        ["Tiếng Kazakh", "Мен сені жақсы көремін"],
+        ["Tiếng Hungary", "Szeretlek"],
+        ["Tiếng Séc", "Miluji tě"],
+        ["Tiếng Hy Lạp", "Σ' αγαπώ"],
+        ["Tiếng Shona", "Ndinokuda"],
+        ["Tiếng Kinyarwanda", "Ndagukunda"],
+        ["Tiếng Thụy Điển", "Jag älskar dig"],
+        ["Tiếng Xhosa", "Ndiyakuthanda"],
+        ["Tiếng Belarus", "Я цябе кахаю"],
+        ["Tiếng Duy Ngô Nhĩ (Uyghur)", "مەن سېنى ياخشى كۆرىمەن"],
+        ["Tiếng Lào", "ຂ້ອຍຮັກເຈົ້າ"],
+        ["Tiếng Creole Haiti", "Mwen renmen ou"],
+        ["Tiếng Quechua", "Kuyayki"],
+        ["Tiếng Ilocano", "Ay-ayaten ka"],
+        ["Tiếng Hiligaynon", "Palangga ta ka"],
+        ["Tiếng Bulgaria", "Обичам те"],
+        ["Tiếng Serbia", "Волим те"],
+        ["Tiếng Turkmen", "Men seni söýýärin"],
+        ["Tiếng Tajik", "Ман туро дӯст медорам"],
+        ["Tiếng Do Thái (Hebrew)", "אני אוהב אותך"],
+        ["Tiếng Catalan", "T'estimo"],
+        ["Tiếng Chichewa", "Ndimakukonda"],
+        ["Tiếng Sesotho", "Ke a u rata"],
+        ["Tiếng Afrikaans", "Ek is lief vir jou"],
+        ["Tiếng Đan Mạch", "Jeg elsker dig"],
+        ["Tiếng Phần Lan", "Rakastan sinua"],
+        ["Tiếng Slovakia", "Ľúbim ťa"],
+        ["Tiếng Na Uy", "Jeg elsker deg"],
+        ["Tiếng Croatia", "Volim te"],
+        ["Tiếng Armenia", "Ես քեզ սիրում եմ"],
+        ["Tiếng Gruzia", "მიყვარხარ"],
+        ["Tiếng Mông Cổ", "Би чамд хайртай"],
+        ["Tiếng Albania", "Të dua"],
+        ["Tiếng Litva", "Aš tave myliu"],
+        ["Tiếng Kyrgyz", "Мен сени сүйөм"],
+        ["Tiếng Wolof", "Bëgg naa la"],
+        ["Tiếng Tatar", "Мин сине яратам"],
+        ["Tiếng Akan (Twi)", "Me dɔ wo"],
+        ["Tiếng Lingala", "Nalingi yo"],
+        ["Tiếng Bambara", "N b'i fɛ"],
+        ["Tiếng Luganda (Ganda)", "Nkwagala"],
+        ["Tiếng Guarani", "Rohayhu"]
+      ];
+
+      const RTL_LANGS = new Set([
+        "Tiếng Ả Rập",
+        "Tiếng Urdu",
+        "Tiếng Ba Tư (Farsi)",
+        "Tiếng Pashto",
+        "Tiếng Sindhi",
+        "Tiếng Duy Ngô Nhĩ (Uyghur)",
+        "Tiếng Do Thái (Hebrew)"
+      ]);
+
+      const VIET_SUGGESTIONS = [
+        { title: "Hơn Cả Yêu", artist: "Đức Phúc" },
+        { title: "Ánh Nắng Của Anh", artist: "Đức Phúc" },
+        { title: "Nơi Này Có Anh", artist: "Sơn Tùng M-TP" },
+        { title: "Cầu Hôn", artist: "Văn Mai Hương" },
+        { title: "Tháng Tư Là Lời Nói Dối Của Em", artist: "Hà Anh Tuấn" },
+        { title: "Mình Yêu Nhau Đi", artist: "Bích Phương" },
+        { title: "Có Em Chờ", artist: "MIN ft. Mr A" }
+      ];
+
+      const FONT_STACK = [
+        "'Noto Serif'", "'Noto Sans'", "'Noto Sans SC'", "'Noto Sans TC'",
+        "'Noto Serif SC'", "'Noto Serif JP'", "'Noto Serif KR'",
+        "'Noto Sans Devanagari'", "'Noto Sans Bengali'", "'Noto Sans Tamil'",
+        "'Noto Sans Telugu'", "'Noto Sans Kannada'", "'Noto Sans Malayalam'",
+        "'Noto Sans Gujarati'", "'Noto Sans Gurmukhi'", "'Noto Sans Oriya'",
+        "'Noto Sans Thai'", "'Noto Sans Lao'", "'Noto Sans Khmer'",
+        "'Noto Sans Myanmar'", "'Noto Sans Sinhala'", "'Noto Sans Arabic'",
+        "'Noto Sans Hebrew'", "'Noto Sans Armenian'", "'Noto Sans Georgian'",
+        "'Noto Sans Ethiopic'", "Georgia", "'Times New Roman'", "serif"
+      ].join(", ");
+
+      /* =====================================================================
+       * 2. THAM CHIẾU DOM & THIẾT LẬP CANVAS ĐỘ PHÂN GIẢI CAO
+       * ===================================================================== */
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+      const heartCanvas = document.getElementById("heartCanvas");
+      const hCtx = heartCanvas.getContext("2d");
+
+      const loadingBadge = document.getElementById("loadingBadge");
+      const statLangs = document.getElementById("statLangs");
+      const statPhrases = document.getElementById("statPhrases");
+      const tooltip = document.getElementById("tooltip");
+      const ttLang = document.getElementById("ttLang");
+      const ttPhrase = document.getElementById("ttPhrase");
+      const toastEl = document.getElementById("toast");
+
+      const btnReplay = document.getElementById("btnReplay");
+      const btnSparkle = document.getElementById("btnSparkle");
+      const btnHearts = document.getElementById("btnHearts");
+      const btnMusic = document.getElementById("btnMusic");
+      const musicIcon = document.getElementById("musicIcon");
+      const btnPickMusic = document.getElementById("btnPickMusic");
+      const btnLangDrawer = document.getElementById("btnLangDrawer");
+      const btnFullscreen = document.getElementById("btnFullscreen");
+      const btnHideUI = document.getElementById("btnHideUI");
+
+      const musicPopover = document.getElementById("musicPopover");
+      const closeMusicPopover = document.getElementById("closeMusicPopover");
+      const nowPlayingLabel = document.getElementById("nowPlayingLabel");
+      const fileInput = document.getElementById("fileInput");
+      const btnUsePiano = document.getElementById("btnUsePiano");
+      const volSlider = document.getElementById("volSlider");
+      const volVal = document.getElementById("volVal");
+      const suggestList = document.getElementById("suggestList");
+
+      const langDrawer = document.getElementById("langDrawer");
+      const closeLangDrawer = document.getElementById("closeLangDrawer");
+      const langSearch = document.getElementById("langSearch");
+      const langList = document.getElementById("langList");
+      const dropOverlay = document.getElementById("dropOverlay");
+      const bgAudio = document.getElementById("bgAudio");
+
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+
+      function resizeAllCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+
+        fxCanvas.width = Math.floor(viewW * dpr);
+        fxCanvas.height = Math.floor(viewH * dpr);
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        heartCanvas.width = Math.floor(LOGIC_SIZE * dpr);
+        heartCanvas.height = Math.floor(LOGIC_SIZE * dpr);
+        hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeAllCanvases();
+      window.addEventListener("resize", resizeAllCanvases);
+
+      let toastTimer = null;
+      function showToast(msg, dur = 2400) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("opacity-0", "-translate-y-2");
+        toastEl.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("opacity-100", "translate-y-0");
+          toastEl.classList.add("opacity-0", "-translate-y-2");
+        }, dur);
+      }
+
+      /* =====================================================================
+       * 3. PRNG MULBERRY32(21) & HÌNH HỌC TRÁI TIM
+       * ===================================================================== */
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function rand() {
+          a = (a + 0x6D2B79F5) >>> 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function shuffle(arr, rng) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function weightedColor(rng) {
+        let total = 0;
+        for (let i = 0; i < PALETTE.length; i++) total += PALETTE[i][1];
+        let r = rng() * total;
+        for (let i = 0; i < PALETTE.length; i++) {
+          r -= PALETTE[i][1];
+          if (r <= 0) return PALETTE[i][0];
+        }
+        return PALETTE[0][0];
+      }
+
+      function hexToRgb(h) {
+        const clean = h.replace("#", "");
+        return [
+          parseInt(clean.slice(0, 2), 16),
+          parseInt(clean.slice(2, 4), 16),
+          parseInt(clean.slice(4, 6), 16)
+        ];
+      }
+
+      function lerpRgb(rgbA, rgbB, u) {
+        const c = Math.max(0, Math.min(1, u));
+        return `rgb(${Math.round(rgbA[0] + (rgbB[0] - rgbA[0]) * c)}, ${Math.round(rgbA[1] + (rgbB[1] - rgbA[1]) * c)}, ${Math.round(rgbA[2] + (rgbB[2] - rgbA[2]) * c)})`;
+      }
+
+      function heartParam(a) {
+        const x = 16 * Math.pow(Math.sin(a), 3);
+        const y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+        return [x * SC, y * SC + OY];
+      }
+
+      const HEART_POLY = [];
+      for (let i = 0; i < 720; i++) {
+        HEART_POLY.push(heartParam((2 * Math.PI * i) / 720));
+      }
+
+      const RAY_SAMPLES = HEART_POLY.map(([px, py]) => [
+        Math.atan2(py - HEART_CY, px),
+        Math.hypot(px, py - HEART_CY)
+      ]).sort((p1, p2) => p1[0] - p2[0]);
+
+      function boundaryDist(theta) {
+        let lo = 0;
+        let hi = RAY_SAMPLES.length - 1;
+        if (theta <= RAY_SAMPLES[0][0] || theta >= RAY_SAMPLES[hi][0]) {
+          return (RAY_SAMPLES[0][1] + RAY_SAMPLES[hi][1]) / 2;
+        }
+        while (lo + 1 < hi) {
+          const mid = (lo + hi) >> 1;
+          if (RAY_SAMPLES[mid][0] <= theta) lo = mid;
+          else hi = mid;
+        }
+        const [a0, r0] = RAY_SAMPLES[lo];
+        const [a1, r1] = RAY_SAMPLES[hi];
+        if (Math.abs(a1 - a0) < 1e-9) return r0;
+        return r0 + ((r1 - r0) * (theta - a0)) / (a1 - a0);
+      }
+
+      function rawSegmentsAtY(yVal) {
+        const inters = [];
+        const n = HEART_POLY.length;
+        for (let i = 0; i < n; i++) {
+          const [x1, y1] = HEART_POLY[i];
+          const [x2, y2] = HEART_POLY[(i + 1) % n];
+          if ((y1 <= yVal && yVal < y2) || (y2 <= yVal && yVal < y1)) {
+            const frac = (yVal - y1) / (y2 - y1);
+            inters.push(x1 + frac * (x2 - x1));
+          }
+        }
+        inters.sort((a, b) => a - b);
+        const segs = [];
+        for (let k = 0; k < inters.length - 1; k += 2) {
+          if (inters[k + 1] - inters[k] > 8) segs.push([inters[k], inters[k + 1]]);
+        }
+        return segs;
+      }
+
+      function safeSegmentsAtY(yVal, halfH = 5) {
+        const base = rawSegmentsAtY(yVal);
+        if (!base.length) return [];
+        const topS = rawSegmentsAtY(yVal + halfH);
+        const botS = rawSegmentsAtY(yVal - halfH);
+        const result = [];
+        for (let i = 0; i < base.length; i++) {
+          let curA = base[i][0];
+          let curB = base[i][1];
+          for (const checkS of [topS, botS]) {
+            const ov = [];
+            for (const [ca, cb] of checkS) {
+              const left = Math.max(curA, ca);
+              const right = Math.min(curB, cb);
+              if (right > left) ov.push([left, right]);
+            }
+            if (!ov.length) continue;
+            ov.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]));
+            curA = curA * 0.4 + ov[0][0] * 0.6;
+            curB = curB * 0.4 + ov[0][1] * 0.6;
+          }
+          if (curB - curA >= 14) result.push([curA, curB]);
+        }
+        return result;
+      }
+
+      /* =====================================================================
+       * 4. THUẬT TOÁN XẾP NGANG ĐỦ 103/103 NGÔN NGỮ
+       * ===================================================================== */
+      const widthCache = new Map();
+      function fontString(size) {
+        return `700 ${size}px ${FONT_STACK}`;
+      }
+
+      function measureTextPx(phrase, langName, size) {
+        const key = `${langName}|${phrase}|${size}`;
+        if (widthCache.has(key)) return widthCache.get(key);
+        hCtx.save();
+        hCtx.font = fontString(size);
+        hCtx.direction = RTL_LANGS.has(langName) ? "rtl" : "ltr";
+        const w = Math.max(6, hCtx.measureText(phrase).width);
+        hCtx.restore();
+        widthCache.set(key, w);
+        return w;
+      }
+
+      function buildLayout(seed = 21) {
+        const rng = createRng(seed);
+        let maxY = -Infinity;
+        let minY = Infinity;
+        for (const [, py] of HEART_POLY) {
+          if (py > maxY) maxY = py;
+          if (py < minY) minY = py;
+        }
+
+        const yTop = Math.floor(maxY) - 10;
+        const yBot = Math.floor(minY) + 16;
+
+        const segments = [];
+        for (let y = yTop; y >= yBot; y -= ROW_H) {
+          const segs = safeSegmentsAtY(y, 5);
+          for (const [xl, xr] of segs) {
+            segments.push({ y, xl, xr });
+          }
+        }
+
+        const segItems = segments.map(() => []);
+        const segUsedW = segments.map(() => 0);
+        const usedLangs = new Set();
+
+        // Bước 1: Đặt đủ 103/103 ngôn ngữ (ưu tiên câu dài vào dòng rộng giữa trước)
+        const orderedEntries = LANGUAGES.slice().sort(
+          (a, b) => measureTextPx(b[1], b[0], 10) - measureTextPx(a[1], a[0], 10)
+        );
+        const widePool = [];
+        for (let i = 0; i < segments.length; i++) {
+          if (segments[i].xr - segments[i].xl >= 220) widePool.push(i);
+        }
+        shuffle(widePool, rng);
+
+        for (let idx = 0; idx < orderedEntries.length; idx++) {
+          const [langName, phrase] = orderedEntries[idx];
+          let placed = false;
+          let candidates;
+          let sizeOrder;
+
+          if (idx < 35 && widePool.length > 0) {
+            candidates = widePool.slice().sort((i, j) => {
+              if (segItems[i].length !== segItems[j].length) {
+                return segItems[i].length - segItems[j].length;
+              }
+              return (segments[j].xr - segments[j].xl - segUsedW[j]) -
+                     (segments[i].xr - segments[i].xl - segUsedW[i]);
+            });
+            sizeOrder = [11, 10, 9, 8];
+          } else {
+            candidates = Array.from({ length: segments.length }, (_, i) => i);
+            shuffle(candidates, rng);
+            sizeOrder = measureTextPx(phrase, langName, 10) < 70
+              ? [12, 11, 10, 9]
+              : [11, 10, 9, 8];
+            shuffle(sizeOrder, rng);
+          }
+
+          for (const sz of sizeOrder) {
+            const w = measureTextPx(phrase, langName, sz);
+            for (const si of candidates) {
+              const sw = segments[si].xr - segments[si].xl;
+              const need = w + (segItems[si].length > 0 ? MIN_GAP : 0);
+              if (segUsedW[si] + need <= sw) {
+                segItems[si].push({ langName, phrase, sz, w });
+                segUsedW[si] += need;
+                usedLangs.add(langName);
+                placed = true;
+                break;
+              }
+            }
+            if (placed) break;
+          }
+        }
+
+        // Bước 2: Lấp kín toàn bộ khoảng trống còn lại
+        const refill = LANGUAGES.slice();
+        shuffle(refill, rng);
+        let refillIdx = 0;
+        const shortestFirst = LANGUAGES.slice().sort(
+          (a, b) => measureTextPx(a[1], a[0], 8) - measureTextPx(b[1], b[0], 8)
+        );
+
+        function pickFill(maxW, sizes) {
+          for (let k = 0; k < refill.length; k++) {
+            const [langName, phrase] = refill[refillIdx % refill.length];
+            refillIdx++;
+            if (refillIdx % refill.length === 0) shuffle(refill, rng);
+            for (const sz of sizes) {
+              const w = measureTextPx(phrase, langName, sz);
+              if (w <= maxW) return { langName, phrase, sz, w };
+            }
+          }
+          for (let i = 0; i < Math.min(15, shortestFirst.length); i++) {
+            const [langName, phrase] = shortestFirst[i];
+            for (const sz of [9, 8, 7]) {
+              const w = measureTextPx(phrase, langName, sz);
+              if (w <= maxW) return { langName, phrase, sz, w };
+            }
+          }
+          return null;
+        }
+
+        for (let si = 0; si < segments.length; si++) {
+          const sw = segments[si].xr - segments[si].xl;
+          const row = segItems[si];
+          while (true) {
+            const rem = sw - segUsedW[si] - (row.length > 0 ? MIN_GAP : 0);
+            if (rem < 14) break;
+            let sizes;
+            if (rem >= 75) sizes = [13, 12, 11, 10, 9];
+            else if (rem >= 38) sizes = [11, 10, 9, 8];
+            else sizes = [8, 7];
+            shuffle(sizes, rng);
+
+            const pick = pickFill(rem, sizes);
+            if (!pick) break;
+            row.push(pick);
+            segUsedW[si] += pick.w + (row.length > 1 ? MIN_GAP : 0);
+            usedLangs.add(pick.langName);
+          }
+        }
+
+        // Bước 3: Justify đều 2 biên & sắp xoáy từ viền ngoài vào tâm
+        const items = [];
+        for (let si = 0; si < segments.length; si++) {
+          const { y: yy, xl, xr } = segments[si];
+          const row = segItems[si];
+          if (!row.length) continue;
+          shuffle(row, rng);
+
+          const sw = xr - xl;
+          let totalTw = 0;
+          for (const it of row) totalTw += it.w;
+
+          const coords = [];
+          if (row.length === 1) {
+            coords.push({ xMath: (xl + xr) / 2, entry: row[0] });
+          } else {
+            const slack = sw - totalTw;
+            let gap = slack / (row.length - 1);
+            let xCur;
+            if (gap > 18) {
+              gap = 12;
+              xCur = xl + (sw - (totalTw + gap * (row.length - 1))) / 2;
+            } else {
+              xCur = xl;
+            }
+            for (const entry of row) {
+              coords.push({ xMath: xCur + entry.w / 2, entry });
+              xCur += entry.w + gap;
+            }
+          }
+
+          for (const { xMath, entry } of coords) {
+            const hex = weightedColor(rng);
+            const dx = xMath;
+            const dy = yy - HEART_CY;
+            const theta = Math.atan2(dy, dx);
+            const normR = Math.min(1.05, Math.hypot(dx, dy) / Math.max(1, boundaryDist(theta)));
+            let band;
+            if (normR >= 0.78) band = 0;
+            else if (normR >= 0.56) band = 1;
+            else if (normR >= 0.34) band = 2;
+            else band = 3;
+
+            const cwAng = ((Math.PI / 2 - theta) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+            items.push({
+              langName: entry.langName,
+              phrase: entry.phrase,
+              rtl: RTL_LANGS.has(entry.langName),
+              sz: entry.sz,
+              w: entry.w,
+              cx: 400 + xMath,
+              cy: 400 - yy,
+              hex,
+              rgb: hexToRgb(hex),
+              band,
+              cwAng,
+              spawn: 0,
+              twinkleAt: -1,
+              twinkleEdge: rng() < 0.5 ? -1 : 1
+            });
+          }
+        }
+
+        items.sort((a, b) => (a.band !== b.band ? a.band - b.band : a.cwAng - b.cwAng));
+        const n = items.length;
+        for (let i = 0; i < n; i++) {
+          items[i].spawn = START_DELAY + i * (TOTAL_BUILD / Math.max(1, n));
+        }
+
+        totalUniqueLangs = usedLangs.size;
+        return items;
+      }
+
+      /* =====================================================================
+       * 5. HIỆU ỨNG LẤP LÁNH (105 HẠT) & TRÁI TIM NHỎ BAY XUNG QUANH (46 TIM)
+       * ===================================================================== */
+      let sparkleEnabled = true;
+      let heartsEnabled = true;
+
+      const ambientSparkles = [];
+      const trailSparkles = [];
+      const floatingHearts = [];
+      const burstHearts = [];
+
+      function getHeartScreenMetrics() {
+        const rect = heartCanvas.getBoundingClientRect();
+        return {
+          left: rect.left,
+          top: rect.top,
+          size: rect.width,
+          scale: rect.width / LOGIC_SIZE,
+          cx: rect.left + rect.width / 2,
+          cy: rect.top + rect.height / 2
+        };
+      }
+
+      function randomColor(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // Tạo 1 hạt lấp lánh nền (4 cánh + hào quang tròn mềm)
+      function spawnAmbientSparkle(sp) {
+        const s = sp || {};
+        const m = getHeartScreenMetrics();
+        const nearHeart = Math.random() < 0.58;
+        if (nearHeart && m.size > 0) {
+          const ang = Math.random() * Math.PI * 2;
+          const [hx, hy] = heartParam(ang);
+          const spread = 0.85 + Math.random() * 0.62;
+          s.x = m.cx + hx * m.scale * spread + (Math.random() - 0.5) * 40;
+          s.y = m.cy - hy * m.scale * spread + (Math.random() - 0.5) * 40;
+        } else {
+          s.x = Math.random() * viewW;
+          s.y = Math.random() * viewH;
+        }
+        s.size = 2.0 + Math.random() * 5.2;
+        s.color = randomColor(SPARKLE_COLORS);
+        s.phase = Math.random() * Math.PI * 2;
+        s.speed = 0.9 + Math.random() * 1.9;
+        s.vx = (Math.random() - 0.5) * 8;
+        s.vy = -3 - Math.random() * 10;
+        s.rot = Math.random() * Math.PI;
+        s.rotSpeed = (Math.random() - 0.5) * 0.8;
+        s.isStar = Math.random() < 0.68;
+        return s;
+      }
+
+      for (let i = 0; i < 105; i++) {
+        ambientSparkles.push(spawnAmbientSparkle());
+      }
+
+      // Tạo 1 trái tim nhỏ bay quanh viền, 2 đỉnh và chóp dưới trái tim lớn
+      function spawnFloatingHeart(h, initialRandom = false) {
+        const obj = h || {};
+        const m = getHeartScreenMetrics();
+        const tChoice = Math.random();
+        let angle;
+        if (tChoice < 0.45) {
+          // 2 đỉnh & khe lõm trên
+          angle = (Math.random() - 0.5) * Math.PI * 0.85;
+        } else if (tChoice < 0.82) {
+          // Hai bên sườn
+          angle = (Math.random() < 0.5 ? 1 : -1) * (0.4 + Math.random() * 1.9);
+        } else {
+          // Chóp dưới
+          angle = Math.PI + (Math.random() - 0.5) * 0.7;
+        }
+        const [hx, hy] = heartParam(angle);
+        const expand = 0.92 + Math.random() * 0.25;
+        obj.x0 = m.cx + hx * m.scale * expand;
+        obj.y0 = m.cy - hy * m.scale * expand;
+        obj.x = obj.x0;
+        obj.y = obj.y0;
+
+        obj.age = initialRandom ? Math.random() * 8 : 0;
+        obj.life = 6.5 + Math.random() * 5.5;
+        obj.size = 5 + Math.random() * 13;
+        obj.vy = 18 + Math.random() * 28;
+        obj.driftX = (hx >= 0 ? 1 : -1) * (6 + Math.random() * 18);
+        obj.swayAmp = 8 + Math.random() * 22;
+        obj.swayFreq = 0.9 + Math.random() * 1.2;
+        obj.swayPhase = Math.random() * Math.PI * 2;
+        obj.tiltPhase = Math.random() * Math.PI * 2;
+        obj.tiltAmp = 0.12 + Math.random() * 0.25;
+        obj.color = randomColor(MINI_HEART_COLORS);
+        obj.maxAlpha = 0.48 + Math.random() * 0.36;
+
+        // 3 kiểu: đặc (65%), viền (25%), đôi (10%)
+        const st = Math.random();
+        obj.style = st < 0.65 ? "solid" : st < 0.90 ? "outline" : "double";
+        return obj;
+      }
+
+      for (let i = 0; i < 46; i++) {
+        floatingHearts.push(spawnFloatingHeart(null, true));
+      }
+
+      // Vẽ trái tim bằng đường cong Bezier mượt mà
+      function traceSmoothHeart(ctx, size) {
+        const s = size * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.35);
+        ctx.bezierCurveTo(0, -s * 0.2, -s * 1.15, -s * 0.2, -s * 1.15, s * 0.52);
+        ctx.bezierCurveTo(-s * 1.15, s * 1.15, -s * 0.35, s * 1.55, 0, s * 1.88);
+        ctx.bezierCurveTo(s * 0.35, s * 1.55, s * 1.15, s * 1.15, s * 1.15, s * 0.52);
+        ctx.bezierCurveTo(s * 1.15, -s * 0.2, 0, -s * 0.2, 0, s * 0.35);
+        ctx.closePath();
+      }
+
+      function drawMiniHeart(ctx, x, y, size, color, alpha, rot, style) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.translate(0, -size * 0.45);
+        ctx.globalAlpha = alpha;
+
+        if (style === "solid") {
+          ctx.fillStyle = color;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = size * 0.7;
+          traceSmoothHeart(ctx, size);
+          ctx.fill();
+        } else if (style === "outline") {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(1.1, size * 0.11);
+          ctx.shadowColor = color;
+          ctx.shadowBlur = size * 0.45;
+          traceSmoothHeart(ctx, size);
+          ctx.stroke();
+        } else {
+          // Tim đôi hào quang lấp lánh
+          ctx.fillStyle = color;
+          ctx.shadowColor = "#ffd0b0";
+          ctx.shadowBlur = size * 0.9;
+          traceSmoothHeart(ctx, size);
+          ctx.fill();
+          ctx.strokeStyle = "#fff6ea";
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = alpha * 0.85;
+          traceSmoothHeart(ctx, size * 1.38);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Vẽ ngôi sao 4 cánh lấp lánh kèm hào quang tròn mềm & tia chéo mảnh
+      function drawFourPointStar(ctx, x, y, r, color, alpha, rot) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.globalAlpha = alpha;
+
+        // Hào quang tròn mềm
+        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.45);
+        grad.addColorStop(0, color);
+        grad.addColorStop(0.35, "rgba(255, 190, 150, 0.35)");
+        grad.addColorStop(1, "rgba(255, 104, 56, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Thân sao 4 cánh sắc nét
+        const inner = r * 0.18;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.25);
+        ctx.quadraticCurveTo(inner, -inner, r * 1.25, 0);
+        ctx.quadraticCurveTo(inner, inner, 0, r * 1.25);
+        ctx.quadraticCurveTo(-inner, inner, -r * 1.25, 0);
+        ctx.quadraticCurveTo(-inner, -inner, 0, -r * 1.25);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tia chéo mảnh phụ
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.lineWidth = 0.7;
+        const d = r * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(-d, -d);
+        ctx.lineTo(d, d);
+        ctx.moveTo(d, -d);
+        ctx.lineTo(-d, d);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Thả đợt bùng nở khi trái tim lớn hoàn thành (~13.5s)
+      function triggerCompletionBurst() {
+        const m = getHeartScreenMetrics();
+        const anchors = [-0.65, -0.35, 0, 0.35, 0.65];
+        for (let i = 0; i < 16; i++) {
+          const ang = anchors[i % anchors.length] + (Math.random() - 0.5) * 0.25;
+          const [hx, hy] = heartParam(ang);
+          burstHearts.push({
+            x: m.cx + hx * m.scale,
+            y: m.cy - hy * m.scale,
+            vx: (Math.sin(ang) * 55) + (Math.random() - 0.5) * 60,
+            vy: -(65 + Math.random() * 85),
+            age: 0,
+            life: 2.2 + Math.random() * 1.6,
+            size: 7 + Math.random() * 11,
+            color: randomColor(MINI_HEART_COLORS),
+            rot: (Math.random() - 0.5) * 0.5,
+            style: Math.random() < 0.7 ? "solid" : "double"
+          });
+        }
+      }
+
+      // Bụi sao & bung tim khi tương tác chuột/chạm
+      function emitTrailSparkle(x, y, count = 2) {
+        if (!sparkleEnabled) return;
+        for (let i = 0; i < count; i++) {
+          trailSparkles.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 28,
+            vy: -12 - Math.random() * 24,
+            size: 2.2 + Math.random() * 3.8,
+            age: 0,
+            life: 0.45 + Math.random() * 0.45,
+            color: randomColor(SPARKLE_COLORS),
+            rot: Math.random() * Math.PI
+          });
+        }
+        if (trailSparkles.length > 140) {
+          trailSparkles.splice(0, trailSparkles.length - 140);
+        }
+      }
+
+      function emitClickBurst(x, y) {
+        if (sparkleEnabled) {
+          emitTrailSparkle(x, y, 9);
+        }
+        if (heartsEnabled) {
+          const count = 4 + Math.floor(Math.random() * 3);
+          for (let i = 0; i < count; i++) {
+            const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+            const spd = 45 + Math.random() * 65;
+            burstHearts.push({
+              x,
+              y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 30,
+              age: 0,
+              life: 1.4 + Math.random() * 1.1,
+              size: 6 + Math.random() * 9,
+              color: randomColor(MINI_HEART_COLORS),
+              rot: (Math.random() - 0.5) * 0.5,
+              style: Math.random() < 0.7 ? "solid" : "outline"
+            });
+          }
+        }
+      }
+
+      /* =====================================================================
+       * 6. VÒNG LẶP RENDER 60 FPS (TRÁI TIM + LẤP LÁNH + TIM BAY)
+       * ===================================================================== */
+      let items = [];
+      let totalUniqueLangs = 0;
+      let elapsed = 0;
+      let lastTs = 0;
+      let completionBurstDone = false;
+      let hoveredIdx = -1;
+      let highlightLang = null;
+      let highlightUntil = 0;
+      let lastStatCount = -1;
+
+      const WHITE_WARM_RGB = [255, 242, 230];
+      const BLACK_RGB = [0, 0, 0];
+
+      function renderLoop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        elapsed += dt;
+
+        // 1) Vẽ lớp FX toàn màn hình (bụi ánh sáng, ngôi sao 4 cánh, tim nhỏ bay)
+        fxCtx.clearRect(0, 0, viewW, viewH);
+
+        if (sparkleEnabled) {
+          for (let i = 0; i < ambientSparkles.length; i++) {
+            const s = ambientSparkles[i];
+            s.phase += dt * s.speed;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.rot += s.rotSpeed * dt;
+            const wave = Math.sin(s.phase);
+            if (wave <= -0.985) {
+              spawnAmbientSparkle(s);
+            }
+            const alpha = Math.pow(Math.max(0, (wave + 1) * 0.5), 2.1) * 0.92;
+            if (s.isStar) {
+              drawFourPointStar(fxCtx, s.x, s.y, s.size, s.color, alpha, s.rot);
+            } else {
+              fxCtx.save();
+              fxCtx.globalAlpha = alpha * 0.75;
+              fxCtx.fillStyle = s.color;
+              fxCtx.shadowColor = s.color;
+              fxCtx.shadowBlur = s.size * 2;
+              fxCtx.beginPath();
+              fxCtx.arc(s.x, s.y, s.size * 0.36, 0, Math.PI * 2);
+              fxCtx.fill();
+              fxCtx.restore();
+            }
+          }
+
+          for (let i = trailSparkles.length - 1; i >= 0; i--) {
+            const p = trailSparkles[i];
+            p.age += dt;
+            if (p.age >= p.life) {
+              trailSparkles.splice(i, 1);
+              continue;
+            }
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += dt * 1.4;
+            const a = 1 - p.age / p.life;
+            drawFourPointStar(fxCtx, p.x, p.y, p.size * (0.6 + a * 0.6), p.color, a * 0.95, p.rot);
+          }
+        }
+
+        if (heartsEnabled) {
+          for (let i = 0; i < floatingHearts.length; i++) {
+            const h = floatingHearts[i];
+            h.age += dt;
+            if (h.age >= h.life) {
+              spawnFloatingHeart(h, false);
+            }
+            const progress = h.age / h.life;
+            const x = h.x0 + h.driftX * progress + Math.sin(h.age * h.swayFreq + h.swayPhase) * h.swayAmp;
+            const y = h.y0 - h.vy * h.age;
+            const fadeIn = Math.min(1, progress / 0.16);
+            const fadeOut = Math.min(1, (1 - progress) / 0.25);
+            const alpha = h.maxAlpha * Math.min(fadeIn, fadeOut);
+            const pulse = 1 + 0.06 * Math.sin(h.age * 3.2 + h.tiltPhase);
+            const rot = Math.sin(h.age * 1.5 + h.tiltPhase) * h.tiltAmp;
+            drawMiniHeart(fxCtx, x, y, h.size * pulse, h.color, alpha, rot, h.style);
+          }
+
+          for (let i = burstHearts.length - 1; i >= 0; i--) {
+            const b = burstHearts[i];
+            b.age += dt;
+            if (b.age >= b.life) {
+              burstHearts.splice(i, 1);
+              continue;
+            }
+            b.vx *= 0.985;
+            b.vy += 12 * dt; // Trọng lực cực nhẹ
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            const a = Math.max(0, 1 - Math.pow(b.age / b.life, 1.4));
+            drawMiniHeart(fxCtx, b.x, b.y, b.size * (0.8 + 0.3 * a), b.color, a * 0.9, b.rot, b.style);
+          }
+        }
+
+        // 2) Vẽ Canvas Trái tim 103 ngôn ngữ
+        hCtx.clearRect(0, 0, LOGIC_SIZE, LOGIC_SIZE);
+
+        const buildEnd = START_DELAY + TOTAL_BUILD + FADE_DUR;
+        const isDone = elapsed >= buildEnd;
+        if (isDone && !completionBurstDone) {
+          completionBurstDone = true;
+          if (heartsEnabled) triggerCompletionBurst();
+        }
+
+        // Nhịp thở rất nhẹ (~1%) khi trái tim lớn đã hoàn thành
+        const breath = isDone ? 1 + 0.01 * Math.sin((elapsed - buildEnd) * 2.1) : 1;
+        hCtx.save();
+        hCtx.translate(400, 400);
+        hCtx.scale(breath, breath);
+        hCtx.translate(-400, -400);
+
+        hCtx.textAlign = "center";
+        hCtx.textBaseline = "middle";
+
+        const now = performance.now();
+        const hlActive = highlightLang && now < highlightUntil;
+        if (!hlActive) highlightLang = null;
+
+        // Thỉnh thoảng kích hoạt lấp lánh trực tiếp trên cụm chữ ngẫu nhiên
+        if (sparkleEnabled && items.length > 0 && Math.random() < 0.24) {
+          const pick = items[Math.floor(Math.random() * items.length)];
+          if (elapsed > pick.spawn + FADE_DUR && pick.twinkleAt < now - 900) {
+            pick.twinkleAt = now;
+          }
+        }
+
+        let shownCount = 0;
+        const drawnLangs = new Set();
+
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (elapsed < it.spawn) continue;
+          shownCount++;
+          drawnLangs.add(it.langName);
+
+          const age = elapsed - it.spawn;
+          const u = age >= FADE_DUR ? 1 : 1 - Math.pow(1 - age / FADE_DUR, 3);
+
+          const isHover = i === hoveredIdx;
+          const isHL = hlActive && it.langName === highlightLang;
+
+          hCtx.font = fontString(it.sz);
+          hCtx.direction = it.rtl ? "rtl" : "ltr";
+
+          // Độ lấp lánh trên cụm chữ
+          let tw = 0;
+          if (sparkleEnabled && it.twinkleAt > 0) {
+            const dtTw = (now - it.twinkleAt) / 680;
+            if (dtTw >= 0 && dtTw <= 1) {
+              tw = Math.sin(dtTw * Math.PI);
+            }
+          }
+
+          if (isHover || isHL) {
+            hCtx.fillStyle = "#fff6ea";
+            hCtx.shadowColor = "#ff7744";
+            hCtx.shadowBlur = 14;
+            hCtx.fillText(it.phrase, it.cx, it.cy);
+            if (isHL) {
+              hCtx.save();
+              hCtx.strokeStyle = "rgba(255, 208, 176, 0.85)";
+              hCtx.lineWidth = 1.6;
+              hCtx.beginPath();
+              hCtx.ellipse(it.cx, it.cy, it.w * 0.62, it.sz * 1.15, 0, 0, Math.PI * 2);
+              hCtx.stroke();
+              hCtx.restore();
+              drawFourPointStar(hCtx, it.cx + it.w * 0.52, it.cy - it.sz * 0.45, 7, "#fff6ea", 0.95, now * 0.003);
+            }
+          } else {
+            const dimFactor = hlActive && !isHL ? 0.28 : 1;
+            const baseRgb = [it.rgb[0] * u * dimFactor, it.rgb[1] * u * dimFactor, it.rgb[2] * u * dimFactor];
+            if (tw > 0.02) {
+              hCtx.fillStyle = lerpRgb(baseRgb, WHITE_WARM_RGB, tw * 0.72);
+              hCtx.shadowColor = "#ffd0b0";
+              hCtx.shadowBlur = 4 + tw * 8;
+            } else {
+              hCtx.fillStyle = lerpRgb(BLACK_RGB, baseRgb, 1);
+              hCtx.shadowColor = it.hex;
+              hCtx.shadowBlur = u > 0.25 ? 2.6 * u : 0;
+            }
+            hCtx.fillText(it.phrase, it.cx, it.cy);
+
+            if (tw > 0.35) {
+              const starX = it.cx + it.twinkleEdge * (it.w * 0.48);
+              const starY = it.cy - it.sz * 0.32;
+              drawFourPointStar(hCtx, starX, starY, 3.2 + tw * 3.2, "#fff6ea", tw * 0.9, tw * 0.8);
+            }
+          }
+        }
+
+        hCtx.shadowBlur = 0;
+        hCtx.restore();
+
+        if (shownCount !== lastStatCount) {
+          lastStatCount = shownCount;
+          statLangs.textContent = `${drawnLangs.size}/${LANGUAGES.length} ngôn ngữ`;
+          statPhrases.textContent = `${shownCount} cụm`;
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      function replay(restartMusic = false) {
+        elapsed = 0;
+        lastTs = 0;
+        lastStatCount = -1;
+        completionBurstDone = false;
+        if (restartMusic && audioMode === "file" && bgAudio.src) {
+          bgAudio.currentTime = 0;
+          bgAudio.play().catch(() => {});
+          updateMusicIcon(true);
+        }
+      }
+
+      /* =====================================================================
+       * 7. TƯƠNG TÁC CHUỘT / CẢM ỨNG & TOOLTIP
+       * ===================================================================== */
+      function getHeartLogicalPoint(clientX, clientY) {
+        const rect = heartCanvas.getBoundingClientRect();
+        return [
+          ((clientX - rect.left) / rect.width) * LOGIC_SIZE,
+          ((clientY - rect.top) / rect.height) * LOGIC_SIZE
+        ];
+      }
+
+      function hitTest(lx, ly) {
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          if (elapsed < it.spawn + 0.05) continue;
+          const hw = it.w / 2 + 3;
+          const hh = it.sz * 0.65 + 2;
+          if (lx >= it.cx - hw && lx <= it.cx + hw && ly >= it.cy - hh && ly <= it.cy + hh) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      function updateHover(clientX, clientY) {
+        const [lx, ly] = getHeartLogicalPoint(clientX, clientY);
+        const idx = hitTest(lx, ly);
+        hoveredIdx = idx;
+        if (idx >= 0) {
+          const it = items[idx];
+          ttLang.textContent = it.langName;
+          ttPhrase.textContent = it.phrase;
+          ttPhrase.dir = it.rtl ? "rtl" : "ltr";
+          tooltip.classList.remove("hidden");
+
+          const pad = 14;
+          const ttRect = tooltip.getBoundingClientRect();
+          let left = clientX + pad;
+          let top = clientY - ttRect.height - pad;
+          if (left + ttRect.width > viewW - 10) left = clientX - ttRect.width - pad;
+          if (top < 10) top = clientY + pad;
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        } else {
+          tooltip.classList.add("hidden");
+        }
+      }
+
+      let lastTrailTime = 0;
+      window.addEventListener("mousemove", (e) => {
+        updateHover(e.clientX, e.clientY);
+        const now = performance.now();
+        if (now - lastTrailTime > 38) {
+          lastTrailTime = now;
+          emitTrailSparkle(e.clientX, e.clientY, 1);
+        }
+      });
+
+      heartCanvas.addEventListener("mouseleave", () => {
+        hoveredIdx = -1;
+        tooltip.classList.add("hidden");
+      });
+
+      // Nhấn/chạm nền trống để bung chùm tia lấp lánh + 4-6 trái tim nhỏ
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("nav, aside, #musicPopover, button, input, label")) return;
+        emitClickBurst(e.clientX, e.clientY);
+      });
+
+      window.addEventListener("touchmove", (e) => {
+        if (e.touches.length > 0) {
+          const t = e.touches[0];
+          const now = performance.now();
+          if (now - lastTrailTime > 45) {
+            lastTrailTime = now;
+            emitTrailSparkle(t.clientX, t.clientY, 1);
+          }
+        }
+      }, { passive: true });
+
+      /* =====================================================================
+       * 8. ÂM THANH: PIANO LO-FI ĐÊM KHUYA (WEB AUDIO) + FILE NHẠC TỪ MÁY
+       * ===================================================================== */
+      let audioMode = "piano";
+      let isMusicPlaying = false;
+      let currentObjUrl = null;
+
+      const pianoEngine = {
+        ctx: null,
+        master: null,
+        delay: null,
+        timer: null,
+        step: 0,
+        chords: [
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [164.81, 196.00, 246.94, 293.66], // Em7
+          [146.83, 174.61, 220.00, 261.63], // Dm7
+          [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+        ],
+        ensureCtx() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            this.ctx = new AudioCtx();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = parseFloat(volSlider.value) * 0.42;
+
+            // Delay nhẹ kiểu vang phòng đêm khuya
+            this.delay = this.ctx.createDelay();
+            this.delay.delayTime.value = 0.36;
+            const fb = this.ctx.createGain();
+            fb.gain.value = 0.28;
+            this.delay.connect(fb);
+            fb.connect(this.delay);
+            this.delay.connect(this.master);
+            this.master.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return true;
+        },
+        setVolume(v) {
+          if (this.master && this.ctx) {
+            this.master.gain.setTargetAtTime(v * 0.42, this.ctx.currentTime, 0.08);
+          }
+        },
+        playTone(freq, start, dur, peak, type = "triangle") {
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const flt = this.ctx.createBiquadFilter();
+          const env = this.ctx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(type === "sine" ? 820 : 1250, start);
+
+          env.gain.setValueAtTime(0.0001, start);
+          env.gain.linearRampToValueAtTime(peak, start + 0.06);
+          env.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+          osc.connect(flt);
+          flt.connect(env);
+          env.connect(this.master);
+          env.connect(this.delay);
+          osc.start(start);
+          osc.stop(start + dur + 0.08);
+        },
+        tickChord() {
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const chord = this.chords[this.step % this.chords.length];
+          // Pad nền ấm
+          this.playTone(chord[0] / 2, now, 3.6, 0.22, "sine");
+          // Arpeggio mềm
+          chord.forEach((f, idx) => {
+            this.playTone(f, now + idx * 0.26, 2.8, 0.13, "triangle");
+          });
+          // Giai điệu cao dịu
+          this.playTone(chord[this.step % 2 === 0 ? 3 : 2] * 2, now + 1.2, 2.0, 0.075, "sine");
+          this.step++;
+        },
+        start() {
+          try {
+            if (!this.ensureCtx()) return false;
+            this.stop();
+            this.tickChord();
+            this.timer = setInterval(() => this.tickChord(), 2900);
+            return true;
+          } catch (_) {
+            return false;
+          }
+        },
+        stop() {
+          if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+          }
+        }
+      };
+
+      function updateMusicIcon(playing) {
+        isMusicPlaying = playing;
+        musicIcon.textContent = playing ? "⏸" : "▶";
+        btnMusic.classList.toggle("btn-toggle-on", playing);
+      }
+
+      function toggleMusic() {
+        if (audioMode === "piano") {
+          if (isMusicPlaying) {
+            pianoEngine.stop();
+            updateMusicIcon(false);
+          } else {
+            const ok = pianoEngine.start();
+            updateMusicIcon(ok);
+            if (!ok) showToast("Trình duyệt chặn âm thanh tự động");
+          }
+        } else {
+          if (bgAudio.paused) {
+            bgAudio.play().then(() => updateMusicIcon(true)).catch(() => {
+              showToast("Không thể phát file nhạc này");
+            });
+          } else {
+            bgAudio.pause();
+            updateMusicIcon(false);
+          }
+        }
+      }
+
+      function loadAudioFile(file) {
+        if (!file) return;
+        pianoEngine.stop();
+        if (currentObjUrl) URL.revokeObjectURL(currentObjUrl);
+        currentObjUrl = URL.createObjectURL(file);
+        bgAudio.src = currentObjUrl;
+        bgAudio.loop = true;
+        bgAudio.volume = parseFloat(volSlider.value);
+        audioMode = "file";
+
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+        nowPlayingLabel.textContent = `Đang phát: ${cleanName}`;
+        bgAudio.play().then(() => {
+          updateMusicIcon(true);
+          showToast(`Đang phát: ${cleanName}`);
+        }).catch(() => {
+          updateMusicIcon(false);
+          showToast("Đã nạp file nhạc — nhấn Nhạc để phát");
+        });
+      }
+
+      /* =====================================================================
+       * 9. SỰ KIỆN NÚT BẤM, POPOVER, NGĂN TRƯỢT 103 NGÔN NGỮ & PHÍM TẮT
+       * ===================================================================== */
+      btnReplay.addEventListener("click", () => replay(true));
+
+      btnSparkle.addEventListener("click", () => {
+        sparkleEnabled = !sparkleEnabled;
+        btnSparkle.classList.toggle("btn-toggle-on", sparkleEnabled);
+        showToast(sparkleEnabled ? "Đã bật hiệu ứng lấp lánh" : "Đã tắt hiệu ứng lấp lánh");
+      });
+
+      btnHearts.addEventListener("click", () => {
+        heartsEnabled = !heartsEnabled;
+        btnHearts.classList.toggle("btn-toggle-on", heartsEnabled);
+        showToast(heartsEnabled ? "Đã bật trái tim bay" : "Đã tắt trái tim bay");
+      });
+
+      btnMusic.addEventListener("click", toggleMusic);
+
+      btnPickMusic.addEventListener("click", () => {
+        musicPopover.classList.toggle("hidden");
+      });
+      closeMusicPopover.addEventListener("click", () => {
+        musicPopover.classList.add("hidden");
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) loadAudioFile(e.target.files[0]);
+      });
+
+      btnUsePiano.addEventListener("click", () => {
+        bgAudio.pause();
+        audioMode = "piano";
+        nowPlayingLabel.textContent = "Đang chọn: Piano Lo-fi đêm khuya (mặc định)";
+        const ok = pianoEngine.start();
+        updateMusicIcon(ok);
+        showToast("Đã chuyển về Piano Lo-fi đêm khuya");
+      });
+
+      volSlider.addEventListener("input", () => {
+        const v = parseFloat(volSlider.value);
+        volVal.textContent = `${Math.round(v * 100)}%`;
+        bgAudio.volume = v;
+        pianoEngine.setVolume(v);
+      });
+
+      // Render 7 bài hát tiếng Việt gợi ý
+      VIET_SUGGESTIONS.forEach((s, idx) => {
+        const row = document.createElement("div");
+        row.className = "px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-2";
+        row.innerHTML = `
+          <span class="text-[11px] text-white truncate"><span class="text-[#ffb07c] font-semibold mr-1.5">${idx + 1}.</span>${s.title}</span>
+          <span class="text-[10px] text-neutral-400 shrink-0">${s.artist}</span>
+        `;
+        suggestList.appendChild(row);
+      });
+
+      // Ngăn trượt 103 ngôn ngữ
+      function renderLangList(query = "") {
+        const q = query.trim().toLowerCase();
+        langList.innerHTML = "";
+        LANGUAGES.forEach(([langName, phrase]) => {
+          if (q && !langName.toLowerCase().includes(q) && !phrase.toLowerCase().includes(q)) return;
+          const isRtl = RTL_LANGS.has(langName);
+          const btn = document.createElement("button");
+          btn.className = "w-full text-left px-3 py-2 rounded-xl bg-white/5 hover:bg-[#ff5933]/20 border border-white/5 hover:border-[#ff6838]/40 transition flex items-center justify-between gap-2";
+          btn.innerHTML = `
+            <span class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[11px] text-[#ffb07c] truncate">${langName}</span>
+              ${isRtl ? '<span class="px-1.5 py-0.5 text-[9px] rounded bg-[#ff6838]/25 text-[#ffd0b0] shrink-0">RTL</span>' : ""}
+            </span>
+            <span class="text-xs text-white font-medium shrink-0" ${isRtl ? 'dir="rtl"' : ""}>${phrase}</span>
+          `;
+          btn.addEventListener("click", () => {
+            langDrawer.classList.remove("open");
+            highlightLang = langName;
+            highlightUntil = performance.now() + 3400;
+            showToast(`Đang làm nổi: ${langName} · ${phrase}`);
+          });
+          langList.appendChild(btn);
+        });
+      }
+
+      btnLangDrawer.addEventListener("click", () => {
+        renderLangList(langSearch.value);
+        langDrawer.classList.add("open");
+        setTimeout(() => langSearch.focus(), 120);
+      });
+      closeLangDrawer.addEventListener("click", () => langDrawer.classList.remove("open"));
+      langSearch.addEventListener("input", () => renderLangList(langSearch.value));
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            if (document.documentElement.requestFullscreen) {
+              document.documentElement.requestFullscreen().catch(() => {
+                showToast("Trình duyệt không cho phép toàn màn hình ở khung này");
+              });
+            }
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (_) {
+          showToast("Không thể bật toàn màn hình");
+        }
+      }
+      btnFullscreen.addEventListener("click", toggleFullscreen);
+
+      function toggleHideUI() {
+        const isZen = document.body.classList.toggle("zen-mode");
+        if (isZen) {
+          musicPopover.classList.add("hidden");
+          langDrawer.classList.remove("open");
+          showToast("Nhấn H để hiện lại điều khiển", 2800);
+        }
+      }
+      btnHideUI.addEventListener("click", toggleHideUI);
+
+      // Kéo-thả file nhạc trực tiếp vào màn hình
+      window.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropOverlay.classList.add("active");
+      });
+      window.addEventListener("dragleave", (e) => {
+        if (e.relatedTarget === null) dropOverlay.classList.remove("active");
+      });
+      window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropOverlay.classList.remove("active");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadAudioFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Phím tắt: Space (Phát lại), H (Ẩn/hiện UI), F (Toàn màn hình), Escape (Đóng panel)
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement === langSearch) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          replay(true);
+        } else if (e.key === "h" || e.key === "H") {
+          toggleHideUI();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        } else if (e.key === "Escape") {
+          musicPopover.classList.add("hidden");
+          langDrawer.classList.remove("open");
+        }
+      });
+
+      /* =====================================================================
+       * 10. KHỞI ĐỘNG SAU KHI NẠP FONT (TIMEOUT 2200ms)
+       * ===================================================================== */
+      async function init() {
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await Promise.race([
+              document.fonts.ready,
+              new Promise((resolve) => setTimeout(resolve, 2200))
+            ]);
+          }
+        } catch (_) {
+          // Tiếp tục chạy với font hệ thống nếu offline
+        }
+        widthCache.clear();
+        items = buildLayout(21);
+        loadingBadge.classList.add("opacity-0");
+        setTimeout(() => loadingBadge.remove(), 500);
+        requestAnimationFrame(renderLoop);
+      }
+
+      init();
+    })();
   </script>
 </body>
 </html>
+```

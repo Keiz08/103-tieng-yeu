@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -14,164 +15,65 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Arabic:wght@600;700&family=Noto+Sans+Armenian:wght@600;700&family=Noto+Sans+Bengali:wght@600;700&family=Noto+Sans+Devanagari:wght@600;700&family=Noto+Sans+Ethiopic:wght@600;700&family=Noto+Sans+Georgian:wght@600;700&family=Noto+Sans+Gujarati:wght@600;700&family=Noto+Sans+Gurmukhi:wght@600;700&family=Noto+Sans+Hebrew:wght@600;700&family=Noto+Sans+Kannada:wght@600;700&family=Noto+Sans+Khmer:wght@600;700&family=Noto+Sans+Lao:wght@600;700&family=Noto+Sans+Malayalam:wght@600;700&family=Noto+Sans+Myanmar:wght@600;700&family=Noto+Sans+Oriya:wght@600;700&family=Noto+Sans+SC:wght@600;700&family=Noto+Sans+Sinhala:wght@600;700&family=Noto+Sans+TC:wght@600;700&family=Noto+Sans+Tamil:wght@600;700&family=Noto+Sans+Telugu:wght@600;700&family=Noto+Sans+Thai:wght@600;700&family=Noto+Serif:wght@700&family=Noto+Serif+JP:wght@700&family=Noto+Serif+KR:wght@700&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
 
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: #000000;
-      color: #f5f5f5;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow: hidden;
+      margin: 0; padding: 0; width: 100vw; height: 100vh;
+      background-color: #000000; color: #f5f5f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif; overflow: hidden;
     }
-
-    /* Hào quang đỏ sẫm ấm cực nhẹ sau tâm trái tim, tắt dần ra rìa */
     body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
+      content: ""; position: fixed; inset: 0; pointer-events: none;
       background: radial-gradient(circle at 50% 48%, rgba(160, 26, 22, 0.22) 0%, rgba(92, 12, 14, 0.10) 32%, rgba(0, 0, 0, 0) 64%);
       z-index: 0;
     }
-
-    /* Canvas toàn màn hình cho hạt lấp lánh & trái tim nhỏ bay tự do không bị cắt */
     #fxCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      display: block;
-      z-index: 1;
-      pointer-events: none;
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      display: block; z-index: 1; pointer-events: none;
     }
-
-    /* Vùng hiển thị Canvas Trái tim 800x800 sắc nét, căn giữa có lề thoáng */
     #heart-wrap {
-      position: relative;
-      z-index: 2;
-      width: min(88vw, 76vh, 760px);
-      height: min(88vw, 76vh, 760px);
+      position: relative; z-index: 2;
+      width: min(88vw, 76vh, 760px); height: min(88vw, 76vh, 760px);
       transition: width 0.35s ease, height 0.35s ease;
     }
-
     body.zen-mode #heart-wrap {
-      width: min(92vw, 90vh, 840px);
-      height: min(92vw, 90vh, 840px);
+      width: min(92vw, 90vh, 840px); height: min(92vw, 90vh, 840px);
     }
-
-    canvas#heartCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: crosshair;
-      touch-action: manipulation;
-    }
-
-    /* Kính tối bán trong suốt */
+    canvas#heartCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: manipulation; }
     .glass-pill {
-      background: rgba(14, 14, 16, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 140, 110, 0.22);
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.72);
+      background: rgba(14, 14, 16, 0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 140, 110, 0.22); box-shadow: 0 10px 32px rgba(0, 0, 0, 0.72);
     }
-
-    /* Ẩn giao diện khi nhấn H */
-    .ui-chrome {
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    body.zen-mode .ui-chrome {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(14px);
-    }
-
-    /* Nút toggle đang bật */
+    .ui-chrome { transition: opacity 0.35s ease, transform 0.35s ease; }
+    body.zen-mode .ui-chrome { opacity: 0; pointer-events: none; transform: translateY(14px); }
     .btn-toggle-on {
-      background: rgba(255, 92, 56, 0.22);
-      color: #ffd0b0;
-      border-color: rgba(255, 120, 82, 0.48);
-      box-shadow: 0 0 14px rgba(255, 92, 56, 0.18);
+      background: rgba(255, 92, 56, 0.22); color: #ffd0b0;
+      border-color: rgba(255, 120, 82, 0.48); box-shadow: 0 0 14px rgba(255, 92, 56, 0.18);
     }
-
-    /* Thanh trượt âm lượng */
     input[type="range"].warm-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      outline: none;
-      cursor: pointer;
+      -webkit-appearance: none; appearance: none; height: 4px;
+      background: rgba(255, 255, 255, 0.18); border-radius: 999px; outline: none; cursor: pointer;
     }
     input[type="range"].warm-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 999px;
-      background: #ff6838;
-      box-shadow: 0 0 8px rgba(255, 104, 56, 0.75);
-      cursor: pointer;
+      -webkit-appearance: none; appearance: none; width: 12px; height: 12px;
+      border-radius: 999px; background: #ff6838; box-shadow: 0 0 8px rgba(255, 104, 56, 0.75); cursor: pointer;
     }
     input[type="range"].warm-slider::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
-      border: none;
-      border-radius: 999px;
-      background: #ff6838;
-      box-shadow: 0 0 8px rgba(255, 104, 56, 0.75);
-      cursor: pointer;
+      width: 12px; height: 12px; border: none; border-radius: 999px;
+      background: #ff6838; box-shadow: 0 0 8px rgba(255, 104, 56, 0.75); cursor: pointer;
     }
-
-    /* Thanh cuộn mảnh */
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 999px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(255, 120, 82, 0.35);
-      border-radius: 999px;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 120, 82, 0.6);
-    }
-
-    /* Ngăn trượt bên phải cho 103 ngôn ngữ */
-    #langDrawer {
-      transform: translateX(100%);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #langDrawer.open {
-      transform: translateX(0);
-    }
-
-    /* Lớp phủ kéo-thả file nhạc */
-    #dropOverlay {
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-    #dropOverlay.active {
-      opacity: 1;
-    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 120, 82, 0.35); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 120, 82, 0.6); }
+    #langDrawer { transform: translateX(100%); transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    #langDrawer.open { transform: translateX(0); }
+    #dropOverlay { pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+    #dropOverlay.active { opacity: 1; }
   </style>
 </head>
 <body class="relative flex flex-col items-center justify-center select-none">
-
-  <!-- Lớp hiệu ứng toàn màn hình: Hạt lấp lánh, ngôi sao 4 cánh & trái tim nhỏ bay -->
   <canvas id="fxCanvas"></canvas>
 
-  <!-- Vùng phủ khi kéo-thả file âm thanh -->
   <div id="dropOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm border-2 border-dashed border-[#ff6838]/70 m-4 rounded-2xl">
     <div class="text-center px-6 py-4">
       <div class="text-3xl mb-2">🎵</div>
@@ -180,7 +82,6 @@
     </div>
   </div>
 
-  <!-- Badge nhỏ góc trên trái: Số ngôn ngữ đã vẽ (tự ẩn khi nhấn H) -->
   <div class="ui-chrome fixed top-3 left-3 sm:top-4 sm:left-4 z-30 glass-pill px-3 py-1.5 rounded-full flex items-center gap-2 text-[11px] sm:text-xs text-neutral-200">
     <span class="inline-block w-2 h-2 rounded-full bg-[#ff4d2e] animate-pulse"></span>
     <span id="statLangs" class="font-medium text-[#ffb07c]">0/103 ngôn ngữ</span>
@@ -188,36 +89,28 @@
     <span id="statPhrases" class="hidden sm:inline text-neutral-300">0 cụm</span>
   </div>
 
-  <!-- Vùng Canvas chính chứa Trái tim 103 ngôn ngữ -->
   <main class="relative flex items-center justify-center w-full h-full">
     <div id="heart-wrap" class="flex items-center justify-center">
       <canvas id="heartCanvas" width="800" height="800"></canvas>
       <div id="loadingBadge" class="absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-500">
-        <div class="glass-pill px-4 py-2 rounded-full text-xs text-neutral-200">
-          Đang chuẩn bị 103 ngôn ngữ...
-        </div>
+        <div class="glass-pill px-4 py-2 rounded-full text-xs text-neutral-200">Đang chuẩn bị 103 ngôn ngữ...</div>
       </div>
     </div>
   </main>
 
-  <!-- Tooltip khi rê chuột/chạm vào cụm chữ trên trái tim -->
   <div id="tooltip" class="fixed z-40 pointer-events-none hidden glass-pill px-3 py-1.5 rounded-xl text-xs whitespace-nowrap">
     <span id="ttLang" class="text-[#ffb07c] font-medium"></span>
     <span class="text-neutral-500 mx-1.5">·</span>
     <span id="ttPhrase" class="text-white font-semibold"></span>
   </div>
 
-  <!-- Thông báo ngắn tự ẩn (không dùng alert) -->
-  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 glass-pill px-4 py-2 rounded-full text-xs text-[#ffd0b0] whitespace-nowrap">
-    Thông báo
-  </div>
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 glass-pill px-4 py-2 rounded-full text-xs text-[#ffd0b0] whitespace-nowrap">Thông báo</div>
 
-  <!-- Popover "Chọn nhạc" nằm phía trên thanh điều khiển -->
   <div id="musicPopover" class="ui-chrome fixed bottom-20 left-1/2 -translate-x-1/2 z-40 hidden w-[92vw] max-w-md glass-pill rounded-2xl p-3.5 text-xs">
     <div class="flex items-center justify-between mb-2.5">
       <div>
         <div class="font-semibold text-[#ffd0b0]">Chọn nhạc nền</div>
-        <div id="nowPlayingLabel" class="text-[11px] text-neutral-400 mt-0.5 truncate max-w-[260px]">Đang chọn: Piano Lo-fi đêm khuya (mặc định)</div>
+        <div id="nowPlayingLabel" class="text-[11px] text-neutral-400 mt-0.5 truncate max-w-[290px]">Đang chọn: NNCA.mp3 (mặc định)</div>
       </div>
       <button id="closeMusicPopover" class="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 text-neutral-300 flex items-center justify-center">✕</button>
     </div>
@@ -228,8 +121,11 @@
         <span>Chọn file .mp3/.wav/.m4a</span>
         <input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.ogg,audio/*" class="hidden">
       </label>
+      <button id="btnUseDefault" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#ffb07c] border border-[#ff6838]/30 transition">
+        NNCA.mp3 (mặc định)
+      </button>
       <button id="btnUsePiano" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-200 border border-white/10 transition">
-        Piano Lo-fi mặc định
+        Piano Lo-fi
       </button>
     </div>
 
@@ -241,11 +137,13 @@
 
     <div class="border-t border-white/10 pt-2.5">
       <div class="text-[11px] font-medium text-[#ffb07c] mb-1.5">7 bài hát tiếng Việt gợi ý (chọn file có sẵn trên máy hoặc kéo-thả vào màn hình):</div>
-      <div id="suggestList" class="max-h-44 overflow-y-auto custom-scroll flex flex-col gap-1 pr-1"></div>
+      <div id="suggestList" class="max-h-40 overflow-y-auto custom-scroll flex flex-col gap-1 pr-1"></div>
+      <div class="text-[10px] text-neutral-400 mt-2 leading-relaxed">
+        Mẹo GitHub Pages: đặt file <code class="text-[#ffd0b0]">NNCA.mp3</code> cùng thư mục với <code class="text-[#ffd0b0]">index.html</code> để phát trực tiếp khi nhấn <strong class="text-neutral-200">Nhạc</strong>.
+      </div>
     </div>
   </div>
 
-  <!-- Thanh pill điều khiển kính mờ gọn gàng ở cạnh dưới -->
   <nav class="ui-chrome fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[96vw]">
     <div class="glass-pill rounded-full px-2 py-1.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto custom-scroll">
       <button id="btnReplay" title="Phát lại (Phím Space)" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-[#d9221e] to-[#ff6838] text-white text-[11px] sm:text-xs font-medium hover:brightness-110 active:scale-95 transition whitespace-nowrap flex items-center gap-1">
@@ -275,7 +173,6 @@
     </div>
   </nav>
 
-  <!-- Ngăn trượt bên phải: Danh sách & tìm kiếm 103 ngôn ngữ -->
   <aside id="langDrawer" class="fixed top-0 right-0 h-full w-full max-w-sm z-50 glass-pill border-l border-[#ff8c6e]/25 flex flex-col">
     <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10">
       <div>
@@ -290,8 +187,7 @@
     <div id="langList" class="flex-1 overflow-y-auto custom-scroll p-3 flex flex-col gap-1.5"></div>
   </aside>
 
-  <!-- Thẻ Audio ẩn để phát file nhạc từ máy -->
-  <audio id="bgAudio" preload="auto"></audio>
+  <audio id="bgAudio" src="./NNCA.mp3" loop preload="auto"></audio>
 
   <script>
     (() => {
@@ -300,6 +196,9 @@
       /* =====================================================================
        * 1. HẰNG SỐ & DỮ LIỆU 103 NGÔN NGỮ (KHỚP love_103.py)
        * ===================================================================== */
+      const DEFAULT_AUDIO_URL = "./NNCA.mp3";
+      const DEFAULT_AUDIO_NAME = "NNCA.mp3";
+
       const LOGIC_SIZE = 800;
       const SC = 21.8;
       const OY = 55.0;
@@ -488,6 +387,7 @@
       const closeMusicPopover = document.getElementById("closeMusicPopover");
       const nowPlayingLabel = document.getElementById("nowPlayingLabel");
       const fileInput = document.getElementById("fileInput");
+      const btnUseDefault = document.getElementById("btnUseDefault");
       const btnUsePiano = document.getElementById("btnUsePiano");
       const volSlider = document.getElementById("volSlider");
       const volVal = document.getElementById("volVal");
@@ -1032,7 +932,6 @@
         ctx.rotate(rot);
         ctx.globalAlpha = alpha;
 
-        // Hào quang tròn mềm
         const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.45);
         grad.addColorStop(0, color);
         grad.addColorStop(0.35, "rgba(255, 190, 150, 0.35)");
@@ -1042,7 +941,6 @@
         ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
         ctx.fill();
 
-        // Thân sao 4 cánh sắc nét
         const inner = r * 0.18;
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -1054,7 +952,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Tia chéo mảnh phụ
         ctx.strokeStyle = color;
         ctx.globalAlpha = alpha * 0.55;
         ctx.lineWidth = 0.7;
@@ -1230,7 +1127,7 @@
               continue;
             }
             b.vx *= 0.985;
-            b.vy += 12 * dt; // Trọng lực cực nhẹ
+            b.vy += 12 * dt;
             b.x += b.vx * dt;
             b.y += b.vy * dt;
             const a = Math.max(0, 1 - Math.pow(b.age / b.life, 1.4));
@@ -1262,7 +1159,6 @@
         const hlActive = highlightLang && now < highlightUntil;
         if (!hlActive) highlightLang = null;
 
-        // Thỉnh thoảng kích hoạt lấp lánh trực tiếp trên cụm chữ ngẫu nhiên
         if (sparkleEnabled && items.length > 0 && Math.random() < 0.24) {
           const pick = items[Math.floor(Math.random() * items.length)];
           if (elapsed > pick.spawn + FADE_DUR && pick.twinkleAt < now - 900) {
@@ -1288,7 +1184,6 @@
           hCtx.font = fontString(it.sz);
           hCtx.direction = it.rtl ? "rtl" : "ltr";
 
-          // Độ lấp lánh trên cụm chữ
           let tw = 0;
           if (sparkleEnabled && it.twinkleAt > 0) {
             const dtTw = (now - it.twinkleAt) / 680;
@@ -1351,10 +1246,9 @@
         lastTs = 0;
         lastStatCount = -1;
         completionBurstDone = false;
-        if (restartMusic && audioMode === "file" && bgAudio.src) {
+        if (restartMusic && audioMode === "file" && bgAudio.src && isMusicPlaying) {
           bgAudio.currentTime = 0;
           bgAudio.play().catch(() => {});
-          updateMusicIcon(true);
         }
       }
 
@@ -1421,7 +1315,6 @@
         tooltip.classList.add("hidden");
       });
 
-      // Nhấn/chạm nền trống để bung chùm tia lấp lánh + 4-6 trái tim nhỏ
       document.addEventListener("click", (e) => {
         if (e.target.closest("nav, aside, #musicPopover, button, input, label")) return;
         emitClickBurst(e.clientX, e.clientY);
@@ -1439,11 +1332,16 @@
       }, { passive: true });
 
       /* =====================================================================
-       * 8. ÂM THANH: PIANO LO-FI ĐÊM KHUYA (WEB AUDIO) + FILE NHẠC TỪ MÁY
+       * 8. ÂM THANH: NNCA.mp3 MẶC ĐỊNH + DỰ PHÒNG PIANO LO-FI (WEB AUDIO)
        * ===================================================================== */
-      let audioMode = "piano";
+      let audioMode = "file";
+      let isUsingDefaultTrack = true;
+      let defaultAudioFailed = false;
       let isMusicPlaying = false;
       let currentObjUrl = null;
+
+      bgAudio.loop = true;
+      bgAudio.volume = parseFloat(volSlider.value);
 
       const pianoEngine = {
         ctx: null,
@@ -1465,7 +1363,6 @@
             this.master = this.ctx.createGain();
             this.master.gain.value = parseFloat(volSlider.value) * 0.42;
 
-            // Delay nhẹ kiểu vang phòng đêm khuya
             this.delay = this.ctx.createDelay();
             this.delay.delayTime.value = 0.36;
             const fb = this.ctx.createGain();
@@ -1511,13 +1408,10 @@
           if (!this.ctx) return;
           const now = this.ctx.currentTime;
           const chord = this.chords[this.step % this.chords.length];
-          // Pad nền ấm
           this.playTone(chord[0] / 2, now, 3.6, 0.22, "sine");
-          // Arpeggio mềm
           chord.forEach((f, idx) => {
             this.playTone(f, now + idx * 0.26, 2.8, 0.13, "triangle");
           });
-          // Giai điệu cao dịu
           this.playTone(chord[this.step % 2 === 0 ? 3 : 2] * 2, now + 1.2, 2.0, 0.075, "sine");
           this.step++;
         },
@@ -1546,6 +1440,32 @@
         btnMusic.classList.toggle("btn-toggle-on", playing);
       }
 
+      function fallbackToPiano(toastMessage = "Chưa tìm thấy NNCA.mp3 — đang phát Piano Lo-fi") {
+        bgAudio.pause();
+        audioMode = "piano";
+        nowPlayingLabel.textContent = "Đang phát: Piano Lo-fi đêm khuya (dự phòng)";
+        const ok = pianoEngine.start();
+        updateMusicIcon(ok);
+        if (ok) {
+          showToast(toastMessage, 2800);
+        } else {
+          showToast("Trình duyệt chặn âm thanh tự động");
+        }
+      }
+
+      bgAudio.addEventListener("play", () => {
+        if (audioMode === "file") updateMusicIcon(true);
+      });
+      bgAudio.addEventListener("pause", () => {
+        if (audioMode === "file") updateMusicIcon(false);
+      });
+      bgAudio.addEventListener("error", () => {
+        if (isUsingDefaultTrack) {
+          defaultAudioFailed = true;
+          nowPlayingLabel.textContent = "Chưa thấy NNCA.mp3 · Dự phòng: Piano Lo-fi";
+        }
+      });
+
       function toggleMusic() {
         if (audioMode === "piano") {
           if (isMusicPlaying) {
@@ -1558,8 +1478,26 @@
           }
         } else {
           if (bgAudio.paused) {
-            bgAudio.play().then(() => updateMusicIcon(true)).catch(() => {
-              showToast("Không thể phát file nhạc này");
+            if (isUsingDefaultTrack && defaultAudioFailed) {
+              fallbackToPiano();
+              return;
+            }
+            bgAudio.play().then(() => {
+              updateMusicIcon(true);
+              if (isUsingDefaultTrack) {
+                nowPlayingLabel.textContent = `Đang phát: ${DEFAULT_AUDIO_NAME} (mặc định)`;
+              }
+            }).catch((err) => {
+              if (err && err.name === "NotAllowedError") {
+                updateMusicIcon(false);
+                showToast("Nhấn nút Nhạc để phát NNCA.mp3");
+              } else if (isUsingDefaultTrack) {
+                defaultAudioFailed = true;
+                fallbackToPiano();
+              } else {
+                updateMusicIcon(false);
+                showToast("Không thể phát file nhạc này");
+              }
             });
           } else {
             bgAudio.pause();
@@ -1568,11 +1506,42 @@
         }
       }
 
+      function useDefaultTrack() {
+        pianoEngine.stop();
+        defaultAudioFailed = false;
+        isUsingDefaultTrack = true;
+        audioMode = "file";
+        bgAudio.src = DEFAULT_AUDIO_URL;
+        bgAudio.loop = true;
+        bgAudio.volume = parseFloat(volSlider.value);
+        bgAudio.load();
+        nowPlayingLabel.textContent = `Đang chọn: ${DEFAULT_AUDIO_NAME} (mặc định)`;
+
+        bgAudio.play().then(() => {
+          updateMusicIcon(true);
+          nowPlayingLabel.textContent = `Đang phát: ${DEFAULT_AUDIO_NAME} (mặc định)`;
+          showToast(`Đang phát: ${DEFAULT_AUDIO_NAME}`);
+        }).catch((err) => {
+          if (err && err.name === "NotAllowedError") {
+            updateMusicIcon(false);
+            showToast("Nhấn nút Nhạc để phát NNCA.mp3");
+          } else {
+            defaultAudioFailed = true;
+            fallbackToPiano();
+          }
+        });
+      }
+
       function loadAudioFile(file) {
         if (!file) return;
         pianoEngine.stop();
-        if (currentObjUrl) URL.revokeObjectURL(currentObjUrl);
+        if (currentObjUrl) {
+          URL.revokeObjectURL(currentObjUrl);
+          currentObjUrl = null;
+        }
         currentObjUrl = URL.createObjectURL(file);
+        isUsingDefaultTrack = false;
+        defaultAudioFailed = false;
         bgAudio.src = currentObjUrl;
         bgAudio.loop = true;
         bgAudio.volume = parseFloat(volSlider.value);
@@ -1619,10 +1588,12 @@
         if (e.target.files && e.target.files[0]) loadAudioFile(e.target.files[0]);
       });
 
+      btnUseDefault.addEventListener("click", useDefaultTrack);
+
       btnUsePiano.addEventListener("click", () => {
         bgAudio.pause();
         audioMode = "piano";
-        nowPlayingLabel.textContent = "Đang chọn: Piano Lo-fi đêm khuya (mặc định)";
+        nowPlayingLabel.textContent = "Đang phát: Piano Lo-fi đêm khuya (mặc định)";
         const ok = pianoEngine.start();
         updateMusicIcon(ok);
         showToast("Đã chuyển về Piano Lo-fi đêm khuya");
